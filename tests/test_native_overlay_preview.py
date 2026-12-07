@@ -177,6 +177,21 @@ class NativePreviewTests(unittest.TestCase):
         self.assertIn("diseño externo", self.tab.preview_hint.text())
         self.assertFalse(self.tab.play_preview.isVisible())
 
+    def test_goal_copyable_links_keep_metric_without_changing_the_legacy_url(self):
+        from urllib.parse import parse_qs, urlsplit
+        self.runtime.overlays.port = 8765
+        self.tab.refresh(select_id="live-goal")
+        self.assertTrue(self.tab.goal_scope_host.isVisible())
+        self.assertTrue(self.tab.preview_btn.isEnabled())
+        self.assertEqual(self.tab.url.text(), "http://127.0.0.1:8765/overlay/live-goal/")
+        for metric in ("Likes de TikTok", "Bits de Twitch"):
+            self.tab.goal_scope.setCurrentIndex(self.tab.goal_scope.findData(metric))
+            self.assertEqual(parse_qs(urlsplit(self.tab.url.text()).query)["metric"], [metric])
+            self.assertEqual(self.tab.preview.model.settings["metric"], metric)
+        self.tab.refresh(select_id="multi-chat")
+        self.assertTrue(self.tab.goal_scope_host.isHidden())
+        self.assertFalse(urlsplit(self.tab.url.text()).query)
+
 
 if __name__ == "__main__":
     unittest.main()

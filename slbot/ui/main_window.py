@@ -576,8 +576,22 @@ class OverlaysTab(QWidget):
             ("Solo TikTok", "tiktok"), ("Solo YouTube", "youtube"), ("Solo Kick", "kick"),
         ):
             self.scope.addItem(label, platform)
-        self.scope.currentIndexChanged.connect(self._select_chat_scope)
+        self.scope.currentIndexChanged.connect(self._select_source_scope)
         scope_row.addWidget(self.scope, 1)
+
+        self.goal_scope_host = QWidget()
+        goal_row = QHBoxLayout(self.goal_scope_host)
+        goal_row.setContentsMargins(0, 0, 0, 0)
+        goal_row.addWidget(QLabel("Qué cuenta este enlace:"))
+        self.goal_scope = QComboBox()
+        self.goal_scope.setObjectName("goalOverlayScope")
+        for label, metric in (
+            ("Según los ajustes del overlay", ""), ("Likes de TikTok", "Likes de TikTok"),
+            ("Bits de Twitch", "Bits de Twitch"),
+        ):
+            self.goal_scope.addItem(label, metric)
+        self.goal_scope.currentIndexChanged.connect(self._select_source_scope)
+        goal_row.addWidget(self.goal_scope, 1)
 
         self.dock_group = QGroupBox("Panel privado de chat para OBS")
         dock_layout = QVBoxLayout(self.dock_group)
@@ -636,6 +650,7 @@ class OverlaysTab(QWidget):
         right.addWidget(self.status)
         right.addWidget(QLabel("URL del overlay:"))
         right.addWidget(self.output_scope)
+        right.addWidget(self.goal_scope_host)
         right.addWidget(self.url)
         right.addWidget(self.overlay_hint)
         right.addLayout(buttons)
@@ -697,6 +712,13 @@ class OverlaysTab(QWidget):
                 "Al recargarse, la fuente empieza sin los mensajes anteriores. "
                 "Para quitar los nombres de plataforma sin dejar de mostrar mensajes, desmarca las etiquetas y guarda. "
                 "Si emites simultáneamente en Twitch, usa Solo Twitch en la fuente pública y deja el multichat en privado."
+            )
+        elif info.id == "live-goal":
+            self.overlay_hint.setText(
+                "Para multistream, copia un enlace de Likes de TikTok y otro de Bits de Twitch, "
+                "y pégalos en dos fuentes Navegador. Cada enlace mantiene su contador. "
+                "El enlace general conserva el ajuste «Contar». Todos comparten el objetivo "
+                "y color guardados; los enlaces individuales muestran el nombre de su plataforma."
             )
         elif info.id in NOW_PLAYING_IDS:
             self.overlay_hint.setText(
@@ -810,6 +832,8 @@ class OverlaysTab(QWidget):
         values = self._values
         if self._info.id == "multi-chat" and (selected := self.scope.currentData()):
             values = {**values, **{key: self._to_text(key == selected) for key in self._CHAT_PLATFORMS}}
+        if self._info.id == "live-goal" and (selected := self.goal_scope.currentData()):
+            values = {**values, "metric": selected, "title": ""}
         self.preview.set_overlay(self._info, values)
         self.play_preview.setVisible(self.preview.can_play)
         self.play_exit.setVisible(self.preview.can_exit)
@@ -880,11 +904,15 @@ class OverlaysTab(QWidget):
         port = self.rt.port
         ready = port is not None and self._info is not None
         multichat = self._info is not None and self._info.id == "multi-chat"
+        goal = self._info is not None and self._info.id == "live-goal"
         self.output_scope.setVisible(multichat)
+        self.goal_scope_host.setVisible(goal)
         self.dock_group.setVisible(multichat)
         url = f"http://127.0.0.1:{port}/overlay/{self._info.id}/" if ready else ""
         if url and multichat and (selected := self.scope.currentData()):
             url += "?" + urlencode({key: self._to_text(key == selected) for key in self._CHAT_PLATFORMS})
+        if url and goal and (selected := self.goal_scope.currentData()):
+            url += "?" + urlencode({"metric": selected, "title": ""})
         self.url.setText(url)
         self.url.setPlaceholderText("Asigna un puerto desde Inicio para generar la URL.")
         dock_ready = bool(multichat and self._chat_dock_url())
@@ -897,7 +925,7 @@ class OverlaysTab(QWidget):
         kind = self._info.appearance.kind if self._info and self._info.appearance else None
         self.preview_btn.setEnabled(ready and (kind is None or kind in {"alert", "chat", "events"}))
 
-    def _select_chat_scope(self) -> None:
+    def _select_source_scope(self) -> None:
         self._refresh_preview()
         self._update_url()
 

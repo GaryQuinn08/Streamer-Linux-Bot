@@ -356,19 +356,22 @@ class OverlayPreview(QWidget):
             self._music(p, kind == "music-spectrum", opts)
         else:
             target = max(1, opts.get("target", 25))
-            viewers = 1 if opts.get("metric") == "Seguidores" else 3
-            title = opts.get("title") or "Meta de " + opts.get("metric", "Regalos").lower()
+            units = {"Seguidores": 1, "Likes de TikTok": 10, "Bits de Twitch": 50}.get(opts.get("metric"), 3)
+            title = opts.get("title") or {
+                "Seguidores": "Meta de seguidores", "Likes de TikTok": "Meta de likes de TikTok",
+                "Bits de Twitch": "Meta de Bits de Twitch",
+            }.get(opts.get("metric"), "Meta de regalos")
             rect = QRectF(120, 185, 720, 137)
             p.setPen(Qt.NoPen)
             p.setBrush(QColor("#1a2131"))
             p.drawRoundedRect(rect, 16, 16)
             self._text(p, rect.adjusted(25, 19, -25, 0), title, 26, "#f4f6ff", bold=True)
-            self._text(p, rect.adjusted(25, 19, -25, 0), f"{viewers} / {target}", 26, s["accent"], align="right")
+            self._text(p, rect.adjusted(25, 19, -25, 0), f"{units} / {target}", 26, s["accent"], align="right")
             bar = QRectF(rect.x() + 25, rect.y() + 75, rect.width() - 50, 18)
             p.setPen(Qt.NoPen)
             p.setBrush(QColor("#3b4659"))
             p.drawRoundedRect(bar, 8, 8)
-            bar.setWidth(bar.width() * min(viewers / target, 1))
+            bar.setWidth(bar.width() * min(units / target, 1))
             p.setBrush(QColor(s["accent"]))
             p.drawRoundedRect(bar, 8, 8)
 

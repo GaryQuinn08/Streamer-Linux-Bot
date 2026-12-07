@@ -54,7 +54,7 @@ def normalize_tikfinity(packet: dict) -> Event | None:
                                               "value": count * _positive(data.get("diamondCount")),
                                               "diamonds": None if diamond is None else count * diamond})
     if kind == "like":
-        return Event("tiktok", "like", user, {"count": number(data.get("likeCount")) or 1})
+        return Event("tiktok", "like", user, {"count": number(data.get("likeCount"))})
     return Event("tiktok", "sub" if kind == "subscribe" else kind, user)
 
 
@@ -142,7 +142,7 @@ class TiktokConnector(Connector):
             if len(self._seen) > 2048:
                 self._seen.popitem(last=False)
         if metrics_only:
-            self.rt.dashboard.event(event)
+            await self.rt.record_dashboard_event(event)
         elif event.type == "chat":
             for message in chat_events("tiktok", event.user, event.data["text"]):
                 await self.rt.bus.publish(message)
@@ -211,7 +211,7 @@ class TiktokConnector(Connector):
 
         @client.on(LikeEvent)
         async def like(event):
-            await self._publish(Event("tiktok", "like", _display_name(event.user), {"count": number(event.count) or 1}),
+            await self._publish(Event("tiktok", "like", _display_name(event.user), {"count": number(event.count)}),
                                 getattr(getattr(event, "common", None), "msg_id", None), metrics_only=True)
 
         @client.on(ShareEvent)

@@ -140,8 +140,10 @@ class LiveDashboard:
             row = self._items[event.platform]
             row.last_event = time.time()
             row.totals[kind] += 1
-            if kind in {"gift", "like"}:
-                row.totals[kind + "_units"] += number(data.get("count")) or 1
+            if kind == "gift":
+                row.totals["gift_units"] += number(data.get("count")) or 1
+            if kind == "like" and (units := number(data.get("count"))) is not None:
+                row.totals["like_units"] += units
             if kind in {"bits", "gift"}:
                 units = number(data.get("diamonds" if kind == "gift" and event.platform == "tiktok" else "value"))
                 if units is not None:

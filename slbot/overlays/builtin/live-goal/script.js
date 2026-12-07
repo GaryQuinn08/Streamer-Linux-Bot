@@ -1,6 +1,12 @@
-const metric = SLB.param("metric", "Regalos") === "Seguidores" ? "follow" : "gift";
+const metrics = new Map([
+  ["Regalos", ["gift", "Meta de regalos"]],
+  ["Seguidores", ["follow", "Meta de seguidores"]],
+  ["Likes de TikTok", ["like", "Meta de likes de TikTok"]],
+  ["Bits de Twitch", ["bits", "Meta de Bits de Twitch"]],
+]);
+const [metric, defaultTitle] = metrics.get(SLB.param("metric", "Regalos")) ?? metrics.get("Regalos");
 const target = Math.min(1000000, Math.max(1, Math.floor(SLB.number("target", 25))));
-const name = SLB.param("title", "").trim() || (metric === "follow" ? "Meta de seguidores" : "Meta de regalos");
+const name = SLB.param("title", "").trim() || defaultTitle;
 const color = SLB.param("color", "#37dfa8");
 if (/^#[0-9a-f]{6}$/i.test(color)) document.documentElement.style.setProperty("--accent", color);
 

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Coroutine
 
 from .audio import MusicQueue
-from .dashboard import LiveDashboard
+from .dashboard import LiveDashboard, number
 from .chat_tts import CONFIG_KEY as CHAT_TTS_KEY, ChatTts, ChatTtsSettings
 from .connectors.base import Connector
 from .connectors.obs import ObsConnector
@@ -69,7 +69,7 @@ class Runtime:
         self.editor_only = editor_only
         self.log_history: deque[str] = deque(maxlen=500)
         self._monitor_lock = threading.Lock()
-        self.goal_counts = {"gift": 0, "follow": 0}
+        self.goal_counts = {"gift": 0, "follow": 0, "like": 0, "bits": 0}
         self._chat: deque[ChatLine] = deque(maxlen=400)
         self.action_queue = ActionQueue(self)
 
@@ -253,15 +253,32 @@ class Runtime:
         self.config.triggers, self.config.actions = triggers, actions
         self.log("Regla de regalos actualizada.")
 
+    async def record_dashboard_event(self, event: Event) -> None:
+        """Account once for bus events and events with no automation dispatch."""
+        self.dashboard.event(event)
+        if event.data.get("simulated"):
+            return
+        key = event.type
+        if event.platform == "tiktok" and key in {"gift", "follow", "like"}:
+            if key == "gift":
+                # Preserve the original gift counter and its per-event limit.
+                count = event.data.get("count", 1)
+                units = min(count, 100_000) if type(count) is int else None
+            elif key == "follow":
+                units = 1
+            else:
+                units = number(event.data.get("count"))
+        elif event.platform == "twitch" and key == "bits":
+            units = number(event.data.get("value"))
+        else:
+            return
+        if units is not None and units > 0:
+            self.goal_counts[key] += units
+            await self.overlays.broadcast("live-goal", {
+                "channel": "goal", "counts": self.goal_counts,
+            })
+
     async def _forward_overlay_event(self, event: Event) -> None:
-        if (event.platform == "tiktok" and event.type in self.goal_counts
-                and event.data.get("simulated") is not True):
-            count = event.data.get("count", 1) if event.type == "gift" else 1
-            if type(count) is int and count > 0:
-                self.goal_counts[event.type] += min(count, 100_000)
-                await self.overlays.broadcast("live-goal", {
-                    "channel": "goal", "counts": self.goal_counts,
-                })
         await self.overlays.forward_event(event)
 
     async def change_overlay_port(self, port: int) -> int:
@@ -357,7 +374,7 @@ class Runtime:
         kind = info.appearance.kind if info.appearance else None
         if overlay_id == "live-goal":
             await self.overlays.broadcast(overlay_id, {
-                "channel": "goal-preview", "counts": {"gift": 3, "follow": 1},
+                "channel": "goal-preview", "counts": {"gift": 3, "follow": 1, "like": 10, "bits": 50},
             })
         elif overlay_id == "event-feed" or kind == "events":
             await self.overlays.forward_event(Event("tiktok", "gift", "viewer_demo",
@@ -410,7 +427,7 @@ class Runtime:
             self.overlay_port_message = "Editor de perfil: no abre puertos ni transmite."
             return
         self.bus.subscribe(self._track_chat)
-        self.bus.subscribe(self.dashboard.event)
+        self.bus.subscribe(self.record_dashboard_event)
         self.bus.subscribe(self.chat_tts.on_event)
         self.bus.subscribe(self.engine.on_event)
         self.bus.subscribe(self._forward_overlay_event)
