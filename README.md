@@ -6,11 +6,14 @@ Aplicación de escritorio para Linux que automatiza tu stream: recibe eventos
 (chat, seguidores, regalos, donaciones...), los pasa por **triggers** y ejecuta
 **acciones** (alertas en pantalla, cambios de escena en OBS, sonidos, TTS...).
 
-## Beta 22 para Linux
+## Beta 23 para Linux
 
 Instalación desde el repositorio sin ZIP ni dependencias de Qt de APT.
 Conserva el perfil de la beta anterior, incluido el catálogo y las alertas
 importadas. Cierra la app anterior antes de abrir la nueva.
+
+[Instala o actualiza la beta desde la terminal](#linux-mint-ubuntu-o-debian).
+La rama predeterminada `main` contiene el prototipo, no este instalador.
 
 El espacio de automatización pone **Acciones, Triggers y Subacciones**
 juntos. Las conexiones, el catálogo, la música y el registro tienen su
@@ -85,7 +88,9 @@ sudo apt install git python3-venv libegl1 libgl1 libxcb-cursor0 \
   libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-xinerama0
 ```
 
-Luego usa el código de la rama de prueba (esta versión aún no está en `main`):
+#### Primera instalación
+
+Clona la rama `refactor/overlay-boundary`. Un clon de `main` no incluye el instalador:
 
 ```bash
 git clone -b refactor/overlay-boundary https://github.com/GaryQuinn08/Streamer-Linux-Bot.git
@@ -101,9 +106,27 @@ instalarla con APT tras pedir permiso. Usa `--voz` para solicitarlo o
 `--sin-voz` para omitirlo. Añade `--voz-natural` para la voz neuronal local
 en español de México (cerca de 120 MB de descarga adicional la primera vez).
 Ejecuta el instalador como tu usuario, no con sudo.
-Si ya clonaste esa rama, actualiza
-con `git pull --ff-only` y vuelve a ejecutar el instalador. El comando
-estable apunta a la instalación más reciente; no borra versiones anteriores.
+#### Ya tienes un clon de la beta
+
+Abre una terminal en la carpeta del clon. Si estás en la rama de la beta, este
+comando actualiza sin mezclar cambios locales y vuelve a instalar:
+
+```bash
+test "$(git branch --show-current)" = refactor/overlay-boundary &&
+  git pull --ff-only &&
+  bash instalar.sh --tiktok
+```
+
+Si el comando se detiene porque estás en `main`, usa **Primera instalación**
+en otra carpeta para conservar ese clon. El acceso del menú apunta a la
+instalación más reciente y no borra versiones anteriores.
+
+#### Primera prueba sin cuentas
+
+En la app, abre **Guía rápida → Tu primera alerta**. Puedes probar la alerta
+en el navegador sin iniciar sesión, emitir en directo ni configurar el
+WebSocket de OBS. Si solo quieres hacer esta prueba, instala con
+`bash instalar.sh --sin-voz`, sin añadir `--tiktok`.
 
 ### Inicio: estado y métricas de tus directos
 
