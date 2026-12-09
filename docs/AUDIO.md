@@ -106,8 +106,8 @@ audio también se escuche en el directo.
 
 ## Mostrar qué está sonando en OBS o LIVE Studio
 
-La beta 22 usa música de **Spotify, YouTube Music, Amazon Music, Apple Music,
-Deezer y TIDAL**. **Ahora suena** ya no ofrece la cola local ni detecta otros
+**Ahora suena** muestra lo que se reproduce en **Spotify, YouTube Music, Amazon Music, Apple Music,
+Deezer y TIDAL**. El overlay no usa la cola local ni detecta otros
 reproductores genéricos. Esto no elimina la cola de **Audio autorizado**,
 que sigue siendo independiente.
 
@@ -133,6 +133,22 @@ debe ser esa app, no otro dispositivo Spotify Connect.
 4. En **Overlays**, elige **Vinilo nocturno** o **Espectro neón** y añade
    **la misma URL de fuente** a OBS o LIVE Studio. No necesitas cambiarla al
    cambiar de servicio.
+
+### Probar en OBS sin salir en directo
+
+1. Abre el overlay en una fuente **Navegador** de OBS con el enlace que ya
+   tienes. Sin iniciar el directo, reproduce una canción, cambia de pista y
+   pon pausa. Comprueba que el overlay muestra el título, el artista y
+   el estado correctos.
+2. Aunque el overlay no envía audio, OBS puede captar el reproductor por
+   **Audio del escritorio**, otra fuente de audio o incluso el micrófono.
+   Revisa esas fuentes en el [mezclador de OBS](https://obsproject.com/kb/audio-mixer-guide).
+   Silenciar la fuente Navegador no aísla el audio del reproductor.
+3. Haz una grabación local breve y escucha la misma mezcla que usarías en
+   el directo. Si grabas en [varias pistas](https://obsproject.com/kb/multiple-audio-track-recording-guide),
+   elige al reproducir la pista que corresponde al directo. Comprueba que
+   no se oye la música y que el micrófono, el juego y la voz del bot se
+   escuchan si los quieres incluir.
 
 Si la extensión se enlaza pero no aparece un título, reproduce una pista y
 verifica que la pestaña publique título y artista mediante
