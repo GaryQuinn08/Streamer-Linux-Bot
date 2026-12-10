@@ -160,4 +160,8 @@ pestaña. Firefox no está soportado por esta extensión. Usa **Detener**
 en la extensión o desactiva la casilla en el bot para dejar de compartir.
 
 Solo se envía título, artista y estado al overlay local. No extrae audio,
-descarga canciones, accede a cuentas ni da autorización para retransmitir.
+descarga canciones ni accede a cuentas. La prueba en OBS es fuera del aire:
+que el overlay funcione no da permiso para incluir audio ni metadatos en una
+emisión pública. Antes de mostrar datos de Spotify en un directo, confirma
+las condiciones para ese uso y cualquier requisito de atribución. Consulta
+la [distinción entre la cola privada y el overlay](OAUTH.md#registro-y-pruebas).
