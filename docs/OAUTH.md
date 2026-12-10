@@ -1,6 +1,6 @@
 # Habilitar las conexiones como mantenedor
 
-El streamer no registra aplicaciones ni pega tokens. El responsable de
+En conexiones configuradas para el público, el streamer no registra aplicaciones ni pega tokens. El responsable de
 Streamer Linux Bot registra y configura los clientes OAuth **una vez por
 proyecto y por entorno de distribución**. Una vez instalado un cliente
 válido, **Conectar** abre el navegador del sistema, donde el streamer
@@ -12,14 +12,25 @@ elige su cuenta y autoriza. El bot no intercepta contraseñas.
 | --- | --- | --- |
 | Twitch | [Twitch Developers](https://dev.twitch.tv/console/apps): cliente **Public**. | `http://localhost:17845/oauth/twitch` |
 | YouTube | [Google Cloud](https://console.cloud.google.com/auth/clients): cliente **Aplicación de escritorio**, YouTube Data API v3 y consentimiento configurado. | IP loopback con puerto dinámico para clientes de escritorio. |
-| Spotify (solo uso privado) | [Spotify for Developers](https://developer.spotify.com/dashboard): una app con Web API. En modo Desarrollo, agrega expresamente las cuentas de prueba. | `http://127.0.0.1:17846/oauth/spotify` |
+| Spotify (solo uso privado) | [Spotify for Developers](https://developer.spotify.com/dashboard): una app con Web API. En el nivel Personal, autoriza expresamente las cuentas de prueba. | `http://127.0.0.1:17846/oauth/spotify` |
 
 Para YouTube en modo Pruebas, incluye las cuentas de prueba. Antes de
 distribuir, completa el proceso de verificación de Google si lo requieren
-el tipo de proyecto y los permisos. En Spotify, consulta sus
-[modos de acceso y cuotas](https://developer.spotify.com/documentation/web-api/concepts/quota-modes)
-y su [política de desarrolladores](https://developer.spotify.com/policy).
-La función del bot no mezcla, graba ni retransmite Spotify.
+el tipo de proyecto y los permisos.
+
+La cola de **escucha privada** de Spotify usa OAuth y requiere Premium.
+El [nivel Personal](https://developer.spotify.com/business/documentation/web-api/concepts/access-tiers)
+no permite ofrecer inicio de sesión a cualquier streamer. El nivel Business
+exige una empresa registrada, verificación y aprobación; Spotify anunció que
+ya no pide 250 000 usuarios activos mensuales. Consulta el [anuncio de diciembre
+de 2026](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers)
+y confirma el acceso en tu panel antes de planear la distribución.
+
+**Ahora suena** no usa ese OAuth: obtiene título, artista y estado del
+reproductor compatible o de la pestaña elegida. Esto no transmite audio ni
+acredita permiso para mostrar datos del servicio en un directo. Antes de una
+distribución pública o una prueba al aire, revisa ese uso por separado con el
+servicio, incluidas sus condiciones y requisitos de atribución.
 
 ## Aprovisionamiento (solo mantenedor)
 
